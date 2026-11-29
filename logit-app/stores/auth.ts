@@ -17,6 +17,7 @@ type SignInResult = { success: true } | { success: false; error: string };
 
 type AuthState = {
   token: string | null;
+  userId: number | null;
   hasHydrated: boolean;
   signIn: (email: string, password: string) => Promise<SignInResult>;
   signOut: () => void;
@@ -26,6 +27,7 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       token: null,
+      userId: null,
       hasHydrated: false,
 
       signIn: async (email, password) => {
@@ -33,16 +35,16 @@ export const useAuthStore = create<AuthState>()(
         if (!result.success) {
           return { success: false, error: result.error };
         }
-        set({ token: result.token });
+        set({ token: result.token, userId: result.userId });
         return { success: true };
       },
 
-      signOut: () => set({ token: null }),
+      signOut: () => set({ token: null, userId: null }),
     }),
     {
       name: "auth",
       storage: createJSONStorage(() => secureStorage),
-      partialize: (state) => ({ token: state.token }),
+      partialize: (state) => ({ token: state.token, userId: state.userId }),
       onRehydrateStorage: () => () => {
         useAuthStore.setState({ hasHydrated: true });
       },

@@ -17,6 +17,7 @@ interface TextInputFieldProps {
   onChangeText: (text: string) => void;
   onFocus?: TextInputProps["onFocus"];
   unit?: string;
+  keyboardType?: TextInputProps["keyboardType"];
 }
 
 function TextInputField(props: TextInputFieldProps) {
@@ -60,6 +61,7 @@ function TextInputField(props: TextInputFieldProps) {
           selectionColor={colors.BorderFocused}
           value={props.value}
           onChangeText={props.onChangeText}
+          keyboardType={props.keyboardType}
           onFocus={(e) => {
             setIsFocused(true);
             props.onFocus?.(e);

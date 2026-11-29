@@ -42,10 +42,10 @@ export default function Home() {
           text="Add Food"
           color="#175DDC"
           textColor="#fff"
-          onPress={() => router.push("/AddFood")}
+          onPress={() => router.push("/CreateOrSelectFood")}
         ></LongButton>
       </View>
-      {/* <Button title="Sign out" onPress={signOut} /> */}
+      <Button title="Sign out" onPress={signOut} />
     </View>
   );
 }

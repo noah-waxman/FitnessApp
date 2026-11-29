@@ -7,17 +7,92 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import TextInputField from "../../components/TextInputField";
 import { useState } from "react";
 import LongButton from "../../components/LongButton";
+import { useAuthStore } from "../../stores/auth";
+import { addFood } from "../../api";
+import Decimal from "decimal.js";
+
+// Keeps only digits and a single decimal point. Treats a comma as a dot.
+const sanitizeDecimal = (text: string) => {
+  let cleaned = text.replace(",", ".");
+  cleaned = cleaned.replace(/[^0-9.]/g, "");
+  const firstDot = cleaned.indexOf(".");
+  if (firstDot !== -1) {
+    cleaned =
+      cleaned.slice(0, firstDot + 1) +
+      cleaned.slice(firstDot + 1).replace(/\./g, "");
+  }
+  return cleaned;
+};
+
+// Builds an onChangeText handler that sanitizes before setting state.
+const decimalHandler = (setter: (v: string) => void) => (text: string) =>
+  setter(sanitizeDecimal(text));
+
+// Converts the raw input string to a number ("" or "." becomes 0).
+const toNumber = (value: string) => {
+  const n = parseFloat(value);
+  return Number.isFinite(n) ? n : 0;
+};
+
+const toDecimal = (value: string) => {
+  try {
+    return new Decimal(value);
+  } catch {
+    return new Decimal(0);
+  }
+};
 
 export default function AddFood() {
   const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
 
+  // Kept as strings so partial input like "2." survives while typing.
   const [name, setName] = useState<string>("");
   const [brand, setBrand] = useState<string>("");
   const [amount, setAmount] = useState<string>("");
   const [protein, setProtein] = useState<string>("");
   const [carbs, setCarbs] = useState<string>("");
   const [fat, setFat] = useState<string>("");
+  const [calories, setCalories] = useState<string>("");
+
+  const canSave = name.trim().length > 0 && toNumber(amount) > 0;
+
+  const handleSave = async () => {
+    if (!canSave) return;
+
+    const { token, userId } = useAuthStore.getState();
+    if (!token || userId == null) {
+      // TODO: show "not signed in" error / redirect to login
+      return;
+    }
+
+    const weight = toDecimal(amount);
+    const caloriesTotal = toDecimal(calories);
+    const caloriesPerGram = weight.gt(0)
+      ? caloriesTotal.div(weight).toDecimalPlaces(4)
+      : undefined;
+
+    const result = await addFood(token, {
+      name: name.trim(),
+      brand: brand.trim() || undefined,
+      weight: weight.toNumber(),
+      calories: caloriesTotal.toNumber(),
+      protein: toDecimal(protein).toNumber(),
+      carbs: toDecimal(carbs).toNumber(),
+      fat: toDecimal(fat).toNumber(),
+      isQuickFood: false,
+    });
+
+    if (!result.success) {
+      // TODO: show result.error to the user
+      console.error(result.error);
+      return;
+    }
+
+    // TODO: navigate back / clear the form
+    console.log("Saved food:", result.food);
+  };
+
   return (
     <View style={[globalStyles.defaultContainer, { paddingTop: insets.top }]}>
       <AppText style={styles.title}>Add Food</AppText>
@@ -48,28 +123,40 @@ export default function AddFood() {
             label="Amount the label is based on"
             placeholder="100"
             value={amount}
-            onChangeText={setAmount}
+            onChangeText={decimalHandler(setAmount)}
+            keyboardType="decimal-pad"
             unit="g"
+          ></TextInputField>
+          <TextInputField
+            label="Calories"
+            placeholder="100"
+            value={calories}
+            onChangeText={decimalHandler(setCalories)}
+            keyboardType="decimal-pad"
+            unit="cal"
           ></TextInputField>
           <TextInputField
             label="Protein"
             placeholder="100"
             value={protein}
-            onChangeText={setProtein}
+            onChangeText={decimalHandler(setProtein)}
+            keyboardType="decimal-pad"
             unit="g"
           ></TextInputField>
           <TextInputField
             label="Carbs"
             placeholder="100"
             value={carbs}
-            onChangeText={setCarbs}
+            onChangeText={decimalHandler(setCarbs)}
+            keyboardType="decimal-pad"
             unit="g"
           ></TextInputField>
           <TextInputField
             label="Fat"
             placeholder="100"
             value={fat}
-            onChangeText={setFat}
+            onChangeText={decimalHandler(setFat)}
+            keyboardType="decimal-pad"
             unit="g"
           ></TextInputField>
         </View>
@@ -81,9 +168,15 @@ export default function AddFood() {
           paddingTop: 10,
           borderTopWidth: StyleSheet.hairlineWidth,
           borderTopColor: colors.SurfaceNav,
+          opacity: canSave ? 1 : 0.5,
         }}
       >
-        <LongButton text="Save Food" color="#175DDC" textColor="#FFF" />
+        <LongButton
+          text="Save Food"
+          color="#175DDC"
+          textColor="#FFF"
+          onPress={handleSave}
+        />
       </View>
     </View>
   );
