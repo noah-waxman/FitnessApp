@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import {
   Animated,
   Pressable,
@@ -13,9 +13,10 @@ type LongButtonProps = {
   color: string;
   textColor: string;
   radius?: number;
-  onPress?: () => void;
+  onPress?: () => void | Promise<void>;
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
+  debounceMs?: number;
 };
 
 export default function LongButton({
@@ -26,8 +27,24 @@ export default function LongButton({
   onPress,
   style,
   disabled = false,
+  debounceMs = 600,
 }: LongButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
+  const locked = useRef(false);
+
+  const handlePress = useCallback(async () => {
+    if (locked.current || disabled) return;
+    locked.current = true;
+
+    try {
+      await onPress?.();
+    } finally {
+      // Keep it locked briefly after the handler finishes
+      setTimeout(() => {
+        locked.current = false;
+      }, debounceMs);
+    }
+  }, [onPress, disabled, debounceMs]);
 
   const pressIn = () => {
     if (disabled) return;
@@ -52,7 +69,7 @@ export default function LongButton({
     <Pressable
       onPressIn={pressIn}
       onPressOut={pressOut}
-      onPress={onPress}
+      onPress={handlePress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
