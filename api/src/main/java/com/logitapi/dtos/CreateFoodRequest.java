@@ -13,6 +13,8 @@ public record CreateFoodRequest(
     BigDecimal protein,
     BigDecimal carbs,
     BigDecimal fat,
+    BigDecimal rawWeight,
+    BigDecimal cookedWeight,
     @NotNull Boolean isQuickFood
     ) {
 }

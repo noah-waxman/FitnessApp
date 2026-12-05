@@ -1,5 +1,6 @@
 package com.logitapi.entities;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -34,6 +35,9 @@ public class User {
     @NotBlank
     @Column(nullable = false)
     private String passwordHash;
+
+    @Column(nullable = true)
+    private Integer targetDailyCalories;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

@@ -10,6 +10,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.logitapi.dtos.UpdateDailyCaloriesRequest;
+import com.logitapi.dtos.UpdateDailyCaloriesResponse;
 import com.logitapi.dtos.UserRequest;
 import com.logitapi.dtos.UserResponse;
 import com.logitapi.entities.User;
@@ -49,6 +51,18 @@ public class UserService implements UserDetailsService {
             .password(user.getPasswordHash())
             .authorities("ROLE_USER")
             .build();
+    }
+
+    @Transactional
+    public UpdateDailyCaloriesResponse getDailyCalories(String email) {
+        return UpdateDailyCaloriesResponse.from(getByEmail(email));
+    }
+
+    @Transactional
+    public UpdateDailyCaloriesResponse updateDailyCalories(String email, Integer dailyCalories) {
+        User u = getByEmail(email);
+        u.setTargetDailyCalories(dailyCalories);
+        return UpdateDailyCaloriesResponse.from(u);
     }
 
     @Transactional 

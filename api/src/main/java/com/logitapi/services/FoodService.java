@@ -67,6 +67,12 @@ public class FoodService {
         if (req.fat() != null) {
             f.setFat(req.fat());
         }
+        if (req.rawWeight() != null) {
+            f.setRawWeight(req.rawWeight());
+        }
+        if (req.cookedWeight() != null) {
+            f.setCookedWeight(req.cookedWeight());
+        }
         f.setIsQuickFood(req.isQuickFood());
 
         return FoodResponse.from(foodRepo.save(f));

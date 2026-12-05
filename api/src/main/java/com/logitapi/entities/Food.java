@@ -59,6 +59,12 @@ public class Food {
     @Column(nullable = true)
     private BigDecimal fat;
 
+    @Column(nullable = true)
+    private BigDecimal rawWeight;
+
+    @Column(nullable = true)
+    private BigDecimal cookedWeight;
+
     @NotNull
     @Column(nullable = false)
     private Boolean isQuickFood;

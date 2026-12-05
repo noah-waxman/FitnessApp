@@ -54,6 +54,8 @@ export default function AddFood() {
   const [carbs, setCarbs] = useState<string>("");
   const [fat, setFat] = useState<string>("");
   const [calories, setCalories] = useState<string>("");
+  const [rawWeight, setRawWeight] = useState<string>("");
+  const [cookedWeight, setCookedWeight] = useState<string>("");
 
   const canSave = name.trim().length > 0 && toNumber(amount) > 0;
 
@@ -80,6 +82,8 @@ export default function AddFood() {
       protein: toDecimal(protein).toNumber(),
       carbs: toDecimal(carbs).toNumber(),
       fat: toDecimal(fat).toNumber(),
+      rawWeight: toDecimal(rawWeight).toNumber(),
+      cookedWeight: toDecimal(cookedWeight).toNumber(),
       isQuickFood: false,
     });
 
@@ -160,6 +164,30 @@ export default function AddFood() {
             unit="g"
           ></TextInputField>
         </View>
+        <View style={styles.card}>
+          <AppText style={styles.cardTitle}>
+            Raw to Cooked Conversion (optional)
+          </AppText>
+          <AppText style={styles.caption}>
+            Weigh your raw and cooked food and record it here
+          </AppText>
+          <TextInputField
+            label="Raw weight"
+            placeholder="100"
+            value={rawWeight}
+            onChangeText={decimalHandler(setRawWeight)}
+            keyboardType="decimal-pad"
+            unit="g"
+          ></TextInputField>
+          <TextInputField
+            label="Cooked weight"
+            placeholder="100"
+            value={cookedWeight}
+            onChangeText={decimalHandler(setCookedWeight)}
+            keyboardType="decimal-pad"
+            unit="g"
+          ></TextInputField>
+        </View>
       </KeyboardAwareScrollView>
       <View
         onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
@@ -198,6 +226,10 @@ const styles = StyleSheet.create({
   cardTitle: {
     color: "#fff",
     fontSize: 16,
+    marginBottom: 10,
+  },
+  caption: {
+    color: colors.TextSecondary,
     marginBottom: 10,
   },
 });

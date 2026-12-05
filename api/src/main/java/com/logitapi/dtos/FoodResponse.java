@@ -15,6 +15,8 @@ public record FoodResponse(
         BigDecimal protein,
         BigDecimal carbs,
         BigDecimal fat,
+        BigDecimal rawWeight,
+        BigDecimal cookedWeight,
         Boolean isQuickFood,
         Instant createdAt) {
 
@@ -29,6 +31,8 @@ public record FoodResponse(
                 f.getProtein(),
                 f.getCarbs(),
                 f.getFat(),
+                f.getRawWeight(),
+                f.getCookedWeight(),
                 f.getIsQuickFood(),
                 f.getCreatedAt());
     }
