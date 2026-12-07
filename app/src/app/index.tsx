@@ -27,12 +27,14 @@ export default function Home() {
 
       <View style={styles.actions}>
         <AppText style={styles.title}>Lets sign you in</AppText>
-        <AppButton>Login with email</AppButton>
+        <AppButton
+          textStyle={styles.loginText}
+          onPress={() => router.push("/login-account")}
+        >
+          Login with email
+        </AppButton>
         <View style={styles.registerSection}>
           <AppText>Don't have an account?</AppText>
-          {/* <Pressable onPress={() => router.push("/create-account")}>
-            <AppText style={styles.registerText}>Register</AppText>
-          </Pressable> */}
           <AppButton
             style={undefined}
             onPress={() => router.push("/create-account")}
@@ -104,5 +106,9 @@ const styles = StyleSheet.create({
     color: Colors.primary,
     fontSize: 16,
     fontWeight: "800",
+  },
+  loginText: {
+    fontSize: 18,
+    fontWeight: "400",
   },
 });

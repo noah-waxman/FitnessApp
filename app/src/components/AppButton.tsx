@@ -10,11 +10,16 @@ import AppText from "./AppText";
 import { Colors } from "../../colors";
 import { useEffect, useRef, useState } from "react";
 
+type AppButtonProps = PressableProps & {
+  textStyle?: StyleProp<TextStyle>;
+};
+
 export default function AppButton({
   children,
   onPress,
+  textStyle,
   ...rest
-}: PressableProps) {
+}: AppButtonProps) {
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -38,7 +43,7 @@ export default function AppButton({
       onPress={handlePress}
       {...rest}
     >
-      <AppText style={[styles.text]}>{children as string}</AppText>
+      <AppText style={[styles.text, textStyle]}>{children as string}</AppText>
     </Pressable>
   );
 }

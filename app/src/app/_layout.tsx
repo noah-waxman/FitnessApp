@@ -33,6 +33,7 @@ function RootLayout() {
             <Stack.Protected guard={!session}>
               <Stack.Screen name="index" />
               <Stack.Screen name="create-account" />
+              <Stack.Screen name="login-account" />
             </Stack.Protected>
           </Stack>
         </View>
