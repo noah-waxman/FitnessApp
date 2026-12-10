@@ -6,9 +6,10 @@ import {
   useState,
 } from "react";
 import { deleteToken, getToken, saveToken } from "./SecureStore";
+import { loginUser } from "./api";
 
 const AuthContext = createContext<{
-  signIn: () => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   session?: string | null;
   isLoading: boolean;
@@ -36,14 +37,18 @@ export function SessionProvider({ children }: PropsWithChildren) {
     load();
   }, []);
 
-  const signIn = async () => {
-    await saveToken("xxx"); // fake token for now
-    setSession("xxx");
+  const signIn = async (email: string, password: string) => {
+    const { accessToken } = await loginUser({ email, password });
+    await saveToken(accessToken);
+    setSession(accessToken);
   };
 
   const signOut = async () => {
-    await deleteToken();
-    setSession(null);
+    try {
+      await deleteToken();
+    } finally {
+      setSession(null);
+    }
   };
 
   return (

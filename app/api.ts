@@ -20,11 +20,20 @@ export interface RegisterUserPayload {
 }
 
 export interface RegisterUserResponse {
+  user: {
+    id: number;
+    email: string;
+  };
+}
+
+export interface RegisterUserResult {
   id: number;
   email: string;
 }
 
-export async function registerUser(payload: RegisterUserPayload) {
+export async function registerUser(
+  payload: RegisterUserPayload,
+): Promise<RegisterUserResult> {
   const newUser = await fetchTyped<RegisterUserResponse>(
     `${apiUrl}/auth/register`,
     {
@@ -36,5 +45,45 @@ export async function registerUser(payload: RegisterUserPayload) {
     },
   );
 
-  return newUser;
+  return {
+    id: newUser.user.id,
+    email: newUser.user.email,
+  };
+}
+
+export interface LoginUserPayload {
+  email: string;
+  password: string;
+}
+interface LoginUserResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresIn: number;
+  user: { id: number; email: string };
+}
+
+export interface LoginResult {
+  accessToken: string;
+  expiresAt: number;
+  userId: number;
+  email: string;
+}
+
+export async function loginUser(
+  payload: LoginUserPayload,
+): Promise<LoginResult> {
+  const user = await fetchTyped<LoginUserResponse>(`${apiUrl}/auth/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return {
+    accessToken: user.accessToken,
+    expiresAt: Date.now() + user.expiresIn * 1000,
+    userId: user.user.id,
+    email: user.user.email,
+  };
 }

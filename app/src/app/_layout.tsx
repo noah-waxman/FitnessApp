@@ -27,9 +27,9 @@ function RootLayout() {
               contentStyle: { backgroundColor: Colors.background },
             }}
           >
-            {/* <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected> */}
+            <Stack.Protected guard={!!session}>
+              <Stack.Screen name="(protected)" />
+            </Stack.Protected>
             <Stack.Protected guard={!session}>
               <Stack.Screen name="index" />
               <Stack.Screen name="create-account" />

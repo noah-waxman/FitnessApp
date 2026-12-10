@@ -8,7 +8,8 @@ import AppInputField from "../components/AppInputField";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useEffect, useState } from "react";
 import { MaterialIcons } from "@expo/vector-icons";
-import { registerUser } from "../../api";
+import { loginUser, registerUser } from "../../api";
+import { useSession } from "../../AuthContext";
 
 export default function LoginAccount() {
   const { success, userEmail } = useLocalSearchParams<{
@@ -16,14 +17,30 @@ export default function LoginAccount() {
     userEmail: string;
   }>();
 
+  const { signIn } = useSession();
+
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [emailText, setEmailText] = useState<string>(userEmail ?? "");
   const [passwordText, setPasswordText] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
-  const [isRegistering, setIsRegistering] = useState<boolean>(false);
+  const [isLoggingIn, setIsLoggingIn] = useState<boolean>(false);
   const canSubmit =
-    emailText.trim() !== "" && passwordText !== "" && !isRegistering;
+    emailText.trim() !== "" && passwordText !== "" && !isLoggingIn;
+
+  const handleLogin = async () => {
+    if (!canSubmit) return;
+    setError(null);
+    setIsLoggingIn(true);
+    try {
+      await signIn(emailText, passwordText);
+    } catch (e) {
+      console.log("login failed:", e);
+      setError((e as Error).message);
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
 
   return (
     <KeyboardAwareScrollView
@@ -82,6 +99,7 @@ export default function LoginAccount() {
             style={styles.btn}
             textStyle={styles.btnText}
             disabled={!canSubmit}
+            onPress={handleLogin}
           >
             Login
           </AppButton>
