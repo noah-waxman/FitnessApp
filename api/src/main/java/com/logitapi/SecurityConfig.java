@@ -25,6 +25,8 @@ import org.springframework.security.web.SecurityFilterChain;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
+import jakarta.servlet.DispatcherType;
+
 @Configuration 
 @EnableWebSecurity 
 public class SecurityConfig {

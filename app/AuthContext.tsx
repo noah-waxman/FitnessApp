@@ -5,8 +5,14 @@ import {
   useEffect,
   useState,
 } from "react";
-import { deleteToken, getToken, saveToken } from "./SecureStore";
-import { loginUser } from "./api";
+import {
+  deleteAccessToken,
+  getAccessToken,
+  saveAccessToken,
+  saveRefreshToken,
+  deleteRefreshToken,
+} from "./SecureStore";
+import { AuthRejectedError, loginUser, refreshAccessToken } from "./api";
 
 const AuthContext = createContext<{
   signIn: (email: string, password: string) => Promise<void>;
@@ -27,25 +33,37 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // on app start: read the saved token once
   useEffect(() => {
     async function load() {
-      const token = await getToken();
-      setSession(token);
-      setIsLoading(false);
+      try {
+        const result = await refreshAccessToken();
+        setSession(result?.accessToken ?? null);
+      } catch (e) {
+        if (e instanceof AuthRejectedError) {
+          await deleteAccessToken();
+          await deleteRefreshToken();
+          setSession(null);
+        } else {
+          setSession(await getAccessToken());
+        }
+      } finally {
+        setIsLoading(false);
+      }
     }
     load();
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const { accessToken } = await loginUser({ email, password });
-    await saveToken(accessToken);
+    const { accessToken, refreshToken } = await loginUser({ email, password });
+    await saveAccessToken(accessToken);
+    await saveRefreshToken(refreshToken);
     setSession(accessToken);
   };
 
   const signOut = async () => {
     try {
-      await deleteToken();
+      await deleteAccessToken();
+      await deleteRefreshToken();
     } finally {
       setSession(null);
     }

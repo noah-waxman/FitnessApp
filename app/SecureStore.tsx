@@ -16,7 +16,7 @@ async function deleteKey(key: string) {
   await SecureStore.deleteItemAsync(key);
 }
 
-export async function getToken(): Promise<string | null> {
+export async function getAccessToken(): Promise<string | null> {
   const token = await getValueFor("token");
   if (typeof token === "string") {
     return token;
@@ -24,10 +24,26 @@ export async function getToken(): Promise<string | null> {
   return null;
 }
 
-export async function saveToken(token: string) {
+export async function saveAccessToken(token: string) {
   await save("token", token);
 }
 
-export async function deleteToken() {
+export async function deleteAccessToken() {
   await deleteKey("token");
+}
+
+export async function saveRefreshToken(token: string) {
+  await save("refreshToken", token);
+}
+
+export async function deleteRefreshToken() {
+  await deleteKey("refreshToken");
+}
+
+export async function getRefreshToken(): Promise<string | null> {
+  const token = await getValueFor("refreshToken");
+  if (typeof token === "string") {
+    return token;
+  }
+  return null;
 }
