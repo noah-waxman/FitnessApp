@@ -7,6 +7,8 @@ import {
 
 const apiUrl = "http://localhost:8080";
 
+export class AuthRejectedError extends Error {}
+
 async function fetchTyped<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, options);
   if (!res.ok) {
@@ -16,6 +18,35 @@ async function fetchTyped<T>(url: string, options?: RequestInit): Promise<T> {
     throw new Error(body?.message ?? `HTTP error: Status: ${res.status}`);
   }
   return res.json() as Promise<T>;
+}
+
+export async function fetchAuth<T>(url: string, method: string): Promise<T> {
+  const doRequest = async () => {
+    const accessToken = await getAccessToken();
+    const res = await fetch(`${apiUrl}${url}`, {
+      method: method,
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+    });
+    return res;
+  };
+
+  let res = await doRequest();
+
+  if (res.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (!refreshed) throw new AuthRejectedError();
+    res = await doRequest();
+    if (res.status === 401) throw new AuthRejectedError();
+  }
+
+  if (!res.ok) {
+    throw new Error(`Protected request failed: ${res.status}`);
+  }
+
+  return (await res.json()) as T;
 }
 
 export interface RegisterUserPayload {
@@ -106,8 +137,6 @@ export interface RefreshAccessTokenResult {
   accessToken: string;
 }
 
-export class AuthRejectedError extends Error {}
-
 export async function refreshAccessToken(): Promise<RefreshAccessTokenResult | null> {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) return null;
@@ -138,20 +167,5 @@ export interface MeResult {
 }
 
 export async function me(): Promise<MeResult> {
-  const accessToken = await getAccessToken();
-  const res = await fetch(`${apiUrl}/auth/me`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-  });
-
-  if (!res.ok) {
-    throw new Error(`Me request failed: ${res.status}`);
-  }
-
-  const data: MeResult = await res.json();
-
-  return { id: data.id, email: data.email };
+  return fetchAuth<MeResult>("/auth/me", "POST");
 }

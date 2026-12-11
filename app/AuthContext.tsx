@@ -11,14 +11,22 @@ import {
   saveAccessToken,
   saveRefreshToken,
   deleteRefreshToken,
+  getRefreshToken,
 } from "./SecureStore";
-import { AuthRejectedError, loginUser, refreshAccessToken } from "./api";
+import { AuthRejectedError, loginUser, me, refreshAccessToken } from "./api";
+import { AppState } from "react-native";
+
+export interface User {
+  id: number;
+  email: string;
+}
 
 const AuthContext = createContext<{
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
-  session?: string | null;
+  isAuthenticated: boolean;
   isLoading: boolean;
+  user: User | null;
 } | null>(null);
 
 export function useSession() {
@@ -30,47 +38,60 @@ export function useSession() {
 }
 
 export function SessionProvider({ children }: PropsWithChildren) {
-  const [session, setSession] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  const [hasTokens, setHasTokens] = useState(false);
+
+  const isAuthenticated = hasTokens;
 
   useEffect(() => {
     async function load() {
       try {
-        const result = await refreshAccessToken();
-        setSession(result?.accessToken ?? null);
+        const refreshToken = await getRefreshToken();
+
+        if (refreshToken === null) return; // not signed in
+        setHasTokens(true);
+        const result = await me();
+        setUser({ id: result.id, email: result.email });
       } catch (e) {
         if (e instanceof AuthRejectedError) {
           await deleteAccessToken();
           await deleteRefreshToken();
-          setSession(null);
-        } else {
-          setSession(await getAccessToken());
+          setHasTokens(false);
+          setUser(null);
         }
       } finally {
         setIsLoading(false);
       }
     }
     load();
+
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") load();
+    });
+    return () => sub.remove();
   }, []);
 
   const signIn = async (email: string, password: string) => {
     const { accessToken, refreshToken } = await loginUser({ email, password });
     await saveAccessToken(accessToken);
     await saveRefreshToken(refreshToken);
-    setSession(accessToken);
+    setHasTokens(true);
+    const result = await me();
+    setUser({ id: result.id, email: result.email });
   };
 
   const signOut = async () => {
-    try {
-      await deleteAccessToken();
-      await deleteRefreshToken();
-    } finally {
-      setSession(null);
-    }
+    setUser(null);
+    setHasTokens(false);
+    await deleteAccessToken();
+    await deleteRefreshToken();
   };
 
   return (
-    <AuthContext.Provider value={{ signIn, signOut, session, isLoading }}>
+    <AuthContext.Provider
+      value={{ signIn, signOut, isAuthenticated, isLoading, user }}
+    >
       {children}
     </AuthContext.Provider>
   );

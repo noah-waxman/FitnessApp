@@ -14,7 +14,7 @@ export default function Root() {
 }
 
 function RootLayout() {
-  const { session, isLoading } = useSession();
+  const { isAuthenticated, isLoading } = useSession();
   if (isLoading) return null;
 
   return (
@@ -27,10 +27,10 @@ function RootLayout() {
               contentStyle: { backgroundColor: Colors.background },
             }}
           >
-            <Stack.Protected guard={!!session}>
+            <Stack.Protected guard={!!isAuthenticated}>
               <Stack.Screen name="(protected)" />
             </Stack.Protected>
-            <Stack.Protected guard={!session}>
+            <Stack.Protected guard={!isAuthenticated}>
               <Stack.Screen name="index" />
               <Stack.Screen name="create-account" />
               <Stack.Screen name="login-account" />
